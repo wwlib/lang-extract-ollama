@@ -1,154 +1,234 @@
-To use Google's LangExtract library with Ollama and the Gemma 3 model for structured data extraction from unstructured text, follow these steps. This guide assumes you want to run Gemma 3 locally using Ollama and integrate it with LangExtract for entity and relationship extraction.
+# LangExtract Hello World Web Service
 
-### Prerequisites
-- **Python**: Version 3.9 or higher.
-- **Ollama**: Installed and running locally (download from [ollama.com](https://ollama.com/)).
-- **Hardware**: A machine with sufficient resources (e.g., 8GB+ RAM, GPU recommended for larger models like Gemma 3:4b or higher).
-- **Gemma 3 Model**: Available in various sizes (1b, 4b, 12b, 27b). The 1b or 4b models are suitable for most consumer hardware.
+A hello world example demonstrating Google's LangExtract library with a web interface, using Ollama and the Gemma 3 model. This example focuses on medical entity extraction but can be easily adapted for any type of structured data extraction.
 
-### Step-by-Step Guide
+![LangExtract Ollama Web Service Screenshot](docs/img/lang-extract-ollama-1.png)
 
-1. **Install Ollama and Pull Gemma 3**
-   - Install Ollama by following the instructions for your operating system (macOS, Windows, or Linux) from the [Ollama website](https://ollama.com/docs). Verify installation:
-     ```bash
-     ollama --version
-     ```
-   - Pull the desired Gemma 3 model (e.g., 4b for a balance of performance and resource usage):
-     ```bash
-     ollama pull gemma3:4b
-     ```
-     Alternatively, for a smaller model:
-     ```bash
-     ollama pull gemma3:1b
-     ```
-   - Start the Ollama server to run the model in the background:
-     ```bash
-     ollama serve
-     ```
+## 🎯 Overview
 
-2. **Install LangExtract**
-   - Install the LangExtract library via pip:
-     ```bash
-     pip install langextract
-     ```
-   - If you plan to use additional LLM backends (e.g., OpenAI), install optional dependencies:
-     ```bash
-     pip install "langextract[openai]"
-     ```
-     However, for Ollama and Gemma 3, the base installation is sufficient.
+This project serves as a **hello world example** for Google's LangExtract library, demonstrating how to build a complete web service for structured data extraction from unstructured text. While the current implementation focuses on medical entity extraction, **the framework can be easily adapted for any domain** by simply modifying the prompts and examples.
 
-3. **Set Up LangExtract with Ollama**
-   - LangExtract supports local LLMs via Ollama. Ensure the Ollama server is running and the Gemma 3 model is loaded.
-   - Configure LangExtract to use Ollama by specifying the model ID (e.g., `gemma3:4b`) and the Ollama API endpoint (default is `http://localhost:11434`).
+**Current medical extraction example includes:**
+- Patient names and demographics
+- Medical conditions/diseases
+- Medications and dosages
+- Treatment durations
+- Other medical attributes
 
-4. **Example Code for Entity Extraction**
-   Below is an example Python script to extract structured data from text using LangExtract with Ollama and Gemma 3. This example extracts medical entities from a text, similar to the use case described in a GitHub repository testing LangExtract with Gemma 3.[](https://github.com/mhmsadegh/gemini-and-ollama-langextract-test)
+**Easy customization for other domains:**
+- Legal documents (contracts, parties, dates, terms)
+- Financial reports (companies, amounts, transactions)
+- Research papers (authors, methodologies, findings)
+- News articles (people, organizations, events)
+- Product reviews (features, ratings, sentiments)
+- And much more...
 
-   ```python
-   import langextract as lx
-   import textwrap
+The service uses Google's LangExtract library with the locally-hosted Gemma 3 model via Ollama for high-quality entity extraction without requiring external API calls.
 
-   # Define the extraction task with a prompt
-   prompt = textwrap.dedent("""
-       Extract medical entities from the text, such as:
-       - Patient name
-       - Disease
-       - Medication
-       - Dosage
-       - Treatment duration
-       Use the exact text for extraction. Provide attributes for each entity.
-   """)
+## 🚀 Features
 
-   # Provide a few-shot example to guide the model
-   examples = [
-       lx.data.ExampleData(
-           text="Patient John Smith, diagnosed with hypertension, takes Atenolol 50mg daily for one month.",
-           extractions=[
-               lx.data.Extraction(
-                   extraction_class="Patient",
-                   extraction_text="John Smith",
-                   attributes={"role": "patient"}
-               ),
-               lx.data.Extraction(
-                   extraction_class="Disease",
-                   extraction_text="hypertension",
-                   attributes={"type": "chronic"}
-               ),
-               lx.data.Extraction(
-                   extraction_class="Medication",
-                   extraction_text="Atenolol",
-                   attributes={"dose": "50mg", "frequency": "daily", "duration": "one month"}
-               ),
-           ]
-       )
-   ]
+- **LangExtract Hello World**: Complete example showing how to integrate LangExtract into a web application
+- **Domain Flexibility**: Easy to adapt for any type of entity extraction (legal, financial, research, etc.)
+- **Medical Entity Demo**: Current implementation showcases healthcare-related entity recognition
+- **Local Processing**: All processing happens locally using Ollama - no external API calls
+- **Real-time Results**: Fast extraction with highlighted results and entity attributes
 
-   # Input text for extraction
-   input_text = """
-   Patient Alice Johnson, 45 years old, with a history of type 2 diabetes, has been prescribed Metformin 500mg twice daily for 3 months.
-   """
+## 📋 Prerequisites
 
-   # Perform extraction using Ollama and Gemma 3
-   result = lx.extract(
-       text_or_documents=input_text,
-       prompt_description=prompt,
-       examples=examples,
-       model_id="gemma3:4b",  # Specify the Gemma 3 model loaded in Ollama
-       api_base="http://localhost:11434"  # Ollama's default API endpoint
-   )
+- **Python 3.9+**: Required for LangExtract compatibility
+- **Ollama**: Installed and running locally
+- **Gemma 3 Model**: Downloaded via Ollama (`ollama pull gemma3:latest`)
+- **Conda Environment**: Recommended for package management
 
-   # Print the results
-   for extraction in result.extractions:
-       print(f"Class: {extraction.extraction_class}")
-       print(f"Text: {extraction.extraction_text}")
-       print(f"Attributes: {extraction.attributes}")
-       print(f"Source Position: {extraction.char_start}-{extraction.char_end}")
-       print("-" * 50)
+## 🛠️ Installation
+
+1. **Clone the repository:**
+   ```bash
+   git clone <repository-url>
+   cd lang-extract-ollama
    ```
 
-5. **Run the Script**
-   - Ensure the Ollama server is running (`ollama serve`) and the Gemma 3 model is pulled.
-   - Save the script (e.g., as `extract.py`) and run it:
-     ```bash
-     python extract.py
-     ```
-   - Expected output might look like:
-     ```
-     Class: Patient
-     Text: Alice Johnson
-     Attributes: {'role': 'patient'}
-     Source Position: 9-22
-     --------------------------------------------------
-     Class: Disease
-     Text: type 2 diabetes
-     Attributes: {'type': 'chronic'}
-     Source Position: 44-58
-     --------------------------------------------------
-     Class: Medication
-     Text: Metformin
-     Attributes: {'dose': '500mg', 'frequency': 'twice daily', 'duration': '3 months'}
-     Source Position: 93-102
-     --------------------------------------------------
-     ```
+2. **Set up environment:**
 
-6. **Optional: Visualize Results**
-   - LangExtract supports HTML visualization for reviewing extractions in context. To generate a visualization:
-     ```python
-     result.to_html("output.html")
-     ```
-   - Open `output.html` in a browser to see the extracted entities highlighted in the source text.
+    ```bash
+    python3 -m venv .venv
+    source .venv/bin/activate
+    ```
 
-### Notes and Tips
-- **Model Selection**: The `gemma3:4b` model is a good balance for most tasks, but if you face memory constraints, try `gemma3:1b`. For higher accuracy and larger contexts, use `gemma3:12b` or `gemma3:27b` if your hardware supports it (e.g., 24GB VRAM GPU like RTX 3090).[](https://ollama.com/orieg/gemma3-tools)
-- **Performance**: Gemma 3 models are quantization-aware trained (QAT), offering a lower memory footprint while maintaining quality. Adjust the `num_ctx` parameter in Ollama (e.g., 32768 for smaller contexts) if you encounter memory issues.[](https://ollama.com/library/gemma3:latest)
-- **Prompt Engineering**: Provide clear, specific prompts and 1–3 high-quality examples to improve extraction accuracy. Few-shot learning significantly enhances Gemma 3’s performance.[](https://github.com/mhmsadegh/gemini-and-ollama-langextract-test)
-- **Multilingual Support**: Gemma 3 supports over 140 languages, so you can adapt the example for non-English texts (e.g., Persian medical notes as shown in).[](https://github.com/mhmsadegh/gemini-and-ollama-langextract-test)
-- **Error Handling**: If you encounter issues like `address already in use`, ensure no other Ollama instance is running (`killall ollama`).[](https://www.datacamp.com/tutorial/gemma-3-ollama)
-- **Hardware Considerations**: For `gemma3:4b`, a GPU with 4–8GB VRAM is sufficient. For `gemma3:27b`, you’ll need ~18GB VRAM or careful memory management.[](https://ollama.com/orieg/gemma3-tools)
+    **Alternate: conda virtual environment**
 
-### Additional Resources
-- **LangExtract Documentation**: [langextract.io](https://langextract.io/) for API references and tutorials.[](https://langextract.io/)
-- **Ollama Documentation**: [ollama.com/docs](https://ollama.com/docs) for model management and API details.
-- **GitHub Example**: Check [mhmsadegh/gemini-and-ollama-langextract-test](https://github.com/mhmsadegh/gemini-and-ollama-langextract-test) for a practical demonstration of LangExtract with Gemma 3 on medical texts.[](https://github.com/mhmsadegh/gemini-and-ollama-langextract-test)
+    ```bash
+    conda create -n myenv python=3.9
+    conda activate myenv
+    ```
 
-If you encounter specific issues or want to adapt this for a particular use case (e.g., extracting different entities or handling larger documents), let me know, and I can provide further guidance!
+3. **Install dependencies:**
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+4. **Ensure Ollama is running with Gemma 3:**
+   ```bash
+   ollama serve
+   ollama pull gemma3:latest  # if not already downloaded
+   ```
+
+## 🚀 Quick Start
+
+### Option 1: Using the startup script
+```bash
+conda activate myenv
+./start_service.sh
+```
+
+### Option 2: Direct Python execution
+```bash
+conda activate myenv
+python app.py
+```
+
+The web service will be available at: `http://localhost:8001`
+
+## 💻 Usage
+
+### Web Interface
+
+1. Navigate to `http://localhost:8001` in your browser
+2. Enter medical text in the input form
+3. Click "Extract Entities" to see results
+4. View extracted entities with their attributes and source positions
+
+### API Usage
+
+**Extract entities via GET request:**
+```bash
+curl "http://localhost:8001/api/extract?text=Patient John Doe has diabetes and takes Metformin 500mg daily"
+```
+
+**Health check:**
+```bash
+curl http://localhost:8001/health
+```
+
+### Command Line Testing
+
+Test the extraction engine directly:
+```bash
+conda activate myenv
+python extract.py
+```
+
+## 📁 Project Structure
+
+```
+lang-extract-ollama/
+├── app.py                 # FastAPI web service
+├── extract.py             # Command-line extraction script
+├── requirements.txt       # Python dependencies
+├── start_service.sh       # Startup script
+├── README.md             # This file
+├── docs/                 # Documentation
+│   ├── agent-chat-aug-25-2025.md
+│   └── README-orig-grok.md
+└── templates/            # HTML templates
+    ├── index.html        # Input form
+    └── results.html      # Results display
+```
+
+## 🔧 Configuration
+
+The service is configured to use:
+- **Model**: `gemma3:latest` (locally hosted via Ollama)
+- **Port**: 8001 (configurable in `app.py`)
+- **Host**: 0.0.0.0 (accepts connections from any interface)
+
+**To adapt for different domains:**
+1. Modify the prompt in `MEDICAL_PROMPT` (in `app.py`) to describe your target entities
+2. Update the examples in `MEDICAL_EXAMPLES` with relevant training data for your domain
+3. Optionally rename variables and update the UI text to match your use case
+
+**Example customization for legal documents:**
+```python
+LEGAL_PROMPT = """
+Extract legal entities from the text, such as:
+- Party names (plaintiff, defendant, client)
+- Contract terms and conditions
+- Important dates and deadlines
+- Legal references and citations
+"""
+```
+
+## 📊 Example Output
+
+Input text:
+```
+Patient Alice Johnson, 45 years old, with a history of type 2 diabetes, 
+has been prescribed Metformin 500mg twice daily for 3 months.
+```
+
+Extracted entities:
+- **Patient**: Alice Johnson (age: 45 years old)
+- **Disease**: type 2 diabetes (type: chronic)
+- **Medication**: Metformin (dose: 500mg, frequency: twice daily, duration: 3 months)
+
+## 🔍 API Endpoints
+
+| Endpoint | Method | Description |
+|----------|--------|-------------|
+| `/` | GET | Web interface home page |
+| `/extract` | POST | Form-based entity extraction |
+| `/api/extract` | GET | API endpoint for extraction |
+| `/health` | GET | Service health check |
+
+## 🛠️ Dependencies
+
+- **langextract**: Google's entity extraction library
+- **fastapi**: Modern web framework for APIs
+- **uvicorn**: ASGI server for FastAPI
+- **jinja2**: HTML templating engine
+- **python-multipart**: Form data handling
+
+## 🐛 Troubleshooting
+
+**Common issues:**
+
+1. **Port already in use**: Change the port in `app.py` from 8001 to another port
+2. **Ollama not running**: Ensure `ollama serve` is running
+3. **Model not found**: Verify Gemma 3 is installed with `ollama list`
+4. **Import errors**: Ensure conda environment is activated and dependencies installed
+
+**Check Ollama models:**
+```bash
+ollama list
+```
+
+**Verify service health:**
+```bash
+curl http://localhost:8001/health
+```
+
+## 📈 Performance
+
+- **Model**: Gemma 3 (3.3GB) provides excellent quality/performance balance
+- **Local Processing**: No external API dependencies
+- **Response Time**: Typically 1-3 seconds per extraction depending on text length
+
+## 🤝 Contributing
+
+1. Fork the repository
+2. Create a feature branch
+3. Make your changes
+4. Test thoroughly
+5. Submit a pull request
+
+## 📄 License
+
+This project is open source. Please refer to the license file for details.
+
+## 🙏 Acknowledgments
+
+- **Google LangExtract**: Powerful entity extraction framework that makes structured data extraction accessible
+- **Ollama**: Local LLM hosting platform enabling privacy-focused AI applications
+- **Gemma 3**: High-quality language model perfect for entity recognition tasks
+
+This hello world example demonstrates the ease of integrating LangExtract into web applications for any domain-specific extraction needs.
